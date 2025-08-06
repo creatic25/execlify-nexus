@@ -5,9 +5,9 @@ export const ExcelifyLogo = ({ className }: { className?: string }) => (
     <Image
       src="https://i.imgur.com/D4yhFEO.png"
       alt="Excelify Logo"
-      width={100}
-      height={100}
-      className="object-contain h-12 w-12"
+      width={150}
+      height={150}
+      className="object-contain h-16 w-auto"
     />
   </div>
 );
