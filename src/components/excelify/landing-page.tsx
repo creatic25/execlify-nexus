@@ -45,7 +45,7 @@ export function LandingPage({ onFilesUpload }: LandingPageProps) {
         </div>
         <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-lg blur-2xl opacity-20"></div>
-            <img src="https://placehold.co/1200x800.png" data-ai-hint="data analysis dashboard" alt="Dashboard Excelify" className="relative rounded-lg shadow-2xl" />
+            <img src="https://placehold.co/600x400.png" data-ai-hint="data analysis" alt="Dashboard Excelify" className="relative rounded-lg shadow-2xl" />
         </div>
       </div>
 
