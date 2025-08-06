@@ -7,7 +7,7 @@ export const ExcelifyLogo = ({ className }: { className?: string }) => (
       alt="Excelify Logo"
       width={150}
       height={150}
-      className="object-contain h-16 w-auto"
+      className="object-contain h-20 w-auto"
     />
   </div>
 );
