@@ -9,6 +9,5 @@ export const ExcelifyLogo = ({ className }: { className?: string }) => (
       height={100}
       className="object-contain h-12 w-12"
     />
-    <p className="text-xs text-muted-foreground whitespace-nowrap">By Creatic-Technologies</p>
   </div>
 );
