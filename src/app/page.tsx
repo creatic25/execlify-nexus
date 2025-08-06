@@ -159,12 +159,13 @@ export default function ExcelifyPage() {
   };
   
   const Header = () => (
-    <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
-      <div className="flex items-center gap-3">
+    <header className="grid grid-cols-3 items-center p-4 border-b bg-card sticky top-0 z-10">
+      <div className="flex" />
+      <div className="flex justify-center">
         <ExcelifyLogo />
       </div>
       {files.length > 0 && (
-         <div className="flex items-center gap-2">
+         <div className="flex items-center gap-2 justify-end">
            <Button variant="outline" onClick={() => { setFiles([]); setActiveFileId(null); setViewMode('dashboard'); }}>
             <UploadCloud className="mr-2 h-4 w-4" />
             Télécharger de nouveaux fichiers
