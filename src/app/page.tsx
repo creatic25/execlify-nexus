@@ -161,7 +161,7 @@ export default function ExcelifyPage() {
   const Header = () => (
     <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
       <div className="flex items-center gap-3">
-        <ExcelifyLogo className="h-16 w-16" />
+        <ExcelifyLogo />
       </div>
       {files.length > 0 && (
          <div className="flex items-center gap-2">
