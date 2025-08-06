@@ -13,28 +13,11 @@ import { Eye, Search, ListFilter, X } from "lucide-react";
 
 const ROWS_PER_PAGE = 15;
 
-type Filter = {
-  id: string;
-  column: string;
-  condition: 'contains' | 'not_contains' | 'equals' | 'not_equals' | 'starts_with' | 'ends_with';
-  value: string;
-};
-
-const filterConditions = [
-    { value: 'contains', label: 'Contient' },
-    { value: 'not_contains', label: 'Ne contient pas' },
-    { value: 'equals', label: 'Est égal à' },
-    { value: 'not_equals', label: 'N\'est pas égal à' },
-    { value: 'starts_with', label: 'Commence par' },
-    { value: 'ends_with', label: 'Finit par' },
-] as const;
-
-
 export function DataTableView({ file }: { file: ExcelFile }) {
   const [selectedSheetName, setSelectedSheetName] = useState(file.sheets[0].name);
   const [currentPage, setCurrentPage] = useState(1);
   const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
-  const [filters, setFilters] = useState<Filter[]>([]);
+  const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
 
   const selectedSheet = useMemo(() => {
     return file.sheets.find((s) => s.name === selectedSheetName);
@@ -44,7 +27,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
     if (selectedSheet) {
       const initialHidden = new Set(selectedSheet.columns.filter(c => c.isHidden).map(c => c.key));
       setHiddenColumns(initialHidden);
-      setFilters([]);
+      setColumnFilters({});
       setCurrentPage(1);
     }
   }, [selectedSheet]);
@@ -55,26 +38,23 @@ export function DataTableView({ file }: { file: ExcelFile }) {
 
   const filteredData = useMemo(() => {
     if (!selectedSheet) return [];
-    if (filters.length === 0) return selectedSheet.data;
+    
+    let data = selectedSheet.data;
 
-    return selectedSheet.data.filter(row => {
-        return filters.every(filter => {
-            if (!filter.column || !filter.value) return true;
-            const cellValue = String(row[filter.column] ?? '').toLowerCase();
-            const filterValue = filter.value.toLowerCase();
+    const activeFilters = Object.entries(columnFilters).filter(([, value]) => value);
 
-            switch (filter.condition) {
-                case 'contains': return cellValue.includes(filterValue);
-                case 'not_contains': return !cellValue.includes(filterValue);
-                case 'equals': return cellValue === filterValue;
-                case 'not_equals': return cellValue !== filterValue;
-                case 'starts_with': return cellValue.startsWith(filterValue);
-                case 'ends_with': return cellValue.endsWith(filterValue);
-                default: return true;
-            }
+    if (activeFilters.length > 0) {
+        data = data.filter(row => {
+            return activeFilters.every(([key, value]) => {
+                const cellValue = String(row[key] ?? '').toLowerCase();
+                const filterValue = value.toLowerCase();
+                return cellValue.includes(filterValue);
+            });
         });
-    });
-  }, [selectedSheet, filters]);
+    }
+
+    return data;
+  }, [selectedSheet, columnFilters]);
 
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
@@ -100,17 +80,16 @@ export function DataTableView({ file }: { file: ExcelFile }) {
     })
   }
 
-  const addFilter = () => {
-    setFilters(prev => [...prev, { id: Date.now().toString(), column: '', condition: 'contains', value: '' }]);
+  const handleFilterChange = (columnKey: string, value: string) => {
+    setColumnFilters(prev => ({ ...prev, [columnKey]: value }));
+    setCurrentPage(1);
   };
-
-  const removeFilter = (id: string) => {
-    setFilters(prev => prev.filter(f => f.id !== id));
-  };
-
-  const updateFilter = (id: string, newFilter: Partial<Filter>) => {
-    setFilters(prev => prev.map(f => f.id === id ? { ...f, ...newFilter } : f));
-  };
+  
+  const filterableColumns = [
+    "SHIP'S NAME", "HARBOR ARRIVAL DATE", "FAIRWAY ENTRANCE", 
+    "FAIRWAY EXIT", "SAILING DATE", "TYPE OF SHIP", 
+    "SHIPPING AGENCY", "SHIP OWNERS"
+  ];
 
 
   if (!selectedSheet) return <div>Feuille non trouvée</div>;
@@ -129,40 +108,6 @@ export function DataTableView({ file }: { file: ExcelFile }) {
               ))}
             </SelectContent>
           </Select>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="sm"><ListFilter className="mr-2 h-4 w-4"/>Filtres ({filters.length})</Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-96 p-4" align="start">
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                    <p className="font-medium text-sm">Filtres avancés</p>
-                    <Button variant="ghost" size="sm" onClick={addFilter}>Ajouter un filtre</Button>
-                </div>
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {filters.map(filter => (
-                    <div key={filter.id} className="grid grid-cols-[1fr,1fr,1fr,auto] gap-2 items-center">
-                      <Select value={filter.column} onValueChange={(v) => updateFilter(filter.id, { column: v })}>
-                        <SelectTrigger><SelectValue placeholder="Colonne"/></SelectTrigger>
-                        <SelectContent>{visibleColumns.map(c => <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>)}</SelectContent>
-                      </Select>
-                      <Select value={filter.condition} onValueChange={(v) => updateFilter(filter.id, { condition: v as any })}>
-                        <SelectTrigger><SelectValue placeholder="Condition"/></SelectTrigger>
-                        <SelectContent>{filterConditions.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
-                      </Select>
-                      <Input 
-                        placeholder="Valeur..."
-                        value={filter.value}
-                        onChange={(e) => updateFilter(filter.id, { value: e.target.value })}
-                      />
-                      <Button variant="ghost" size="icon" onClick={() => removeFilter(filter.id)}><X className="h-4 w-4"/></Button>
-                    </div>
-                  ))}
-                  {filters.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Aucun filtre appliqué.</p>}
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4"/>Colonnes ({visibleColumns.length})</Button>
@@ -193,7 +138,17 @@ export function DataTableView({ file }: { file: ExcelFile }) {
           <TableHeader>
             <TableRow>
               {visibleColumns.map((col) => (
-                <TableHead key={col.key}>{col.label}</TableHead>
+                <TableHead key={col.key}>
+                  {col.label}
+                  {filterableColumns.includes(col.label) && (
+                     <Input
+                        placeholder={`Filtrer ${col.label}...`}
+                        value={columnFilters[col.key] || ''}
+                        onChange={(e) => handleFilterChange(col.key, e.target.value)}
+                        className="mt-1 h-8"
+                      />
+                  )}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
