@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image";
 import { FileUploader } from "@/components/excelify/file-uploader";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Check, Wand2, GitCompareArrows, UploadCloud, ArrowRight } from "lucide-react";
@@ -45,7 +46,7 @@ export function LandingPage({ onFilesUpload }: LandingPageProps) {
         </div>
         <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-lg blur-2xl opacity-20"></div>
-            <img src="https://placehold.co/600x400.png" data-ai-hint="data analysis" alt="Dashboard Excelify" className="relative rounded-lg shadow-2xl" />
+            <Image src="https://placehold.co/600x400.png" data-ai-hint="data analysis" alt="Dashboard Excelify" className="relative rounded-lg shadow-2xl" width={600} height={400} />
         </div>
       </div>
 
