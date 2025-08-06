@@ -20,6 +20,11 @@ const features = [
         title: "Comparaison Détaillée",
         description: "Visualisez les différences (ajouts, suppressions, modifications) entre deux versions de vos fichiers.",
     },
+    {
+        icon: Wand2,
+        title: "Analyse & Nettoyage Intelligents",
+        description: "Détectez les anomalies et les erreurs de formatage, puis nettoyez vos fichiers en un clic.",
+    }
 ];
 
 export function LandingPage({ onFilesUpload }: LandingPageProps) {
