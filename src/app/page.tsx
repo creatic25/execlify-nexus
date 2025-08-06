@@ -44,7 +44,7 @@ export default function ExcelifyPage() {
         reader.onload = (e) => {
           try {
             const data = e.target?.result;
-            const workbook = XLSX.read(data, { type: 'array' });
+            const workbook = XLSX.read(data, { type: 'array', cellDates: true });
             const sheets: SheetData[] = workbook.SheetNames.map(name => {
               const worksheet = workbook.Sheets[name];
               const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet);
