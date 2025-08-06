@@ -45,6 +45,9 @@ export function DataTableView({ file }: { file: ExcelFile }) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [filters, setFilters] = useState<Filter[]>([]);
   const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
+  const [shippingAgencyFilter, setShippingAgencyFilter] = useState("all");
+  const [typeOfShipFilter, setTypeOfShipFilter] = useState("all");
+
 
   const selectedSheet = useMemo(() => {
     return file.sheets.find((s) => s.name === selectedSheetName);
@@ -58,8 +61,24 @@ export function DataTableView({ file }: { file: ExcelFile }) {
       setHiddenColumns(initialHidden);
       setGlobalFilter("");
       setFilters([]);
+      setShippingAgencyFilter("all");
+      setTypeOfShipFilter("all");
       setCurrentPage(1);
     }
+  }, [selectedSheet]);
+
+  const { uniqueShippingAgencies, uniqueTypesOfShip } = useMemo(() => {
+    if (!selectedSheet) return { uniqueShippingAgencies: [], uniqueTypesOfShip: [] };
+    const agencies = new Set<string>();
+    const types = new Set<string>();
+    selectedSheet.data.forEach(row => {
+      if (row["SHIPPING AGENCY"]) agencies.add(row["SHIPPING AGENCY"]);
+      if (row["TYPE OF SHIP"]) types.add(row["TYPE OF SHIP"]);
+    });
+    return {
+      uniqueShippingAgencies: Array.from(agencies).sort(),
+      uniqueTypesOfShip: Array.from(types).sort(),
+    };
   }, [selectedSheet]);
 
   const visibleColumns = useMemo(() => {
@@ -79,6 +98,14 @@ export function DataTableView({ file }: { file: ExcelFile }) {
             .includes(globalFilter.toLowerCase())
         )
       );
+    }
+    
+    // Dedicated filters
+    if (shippingAgencyFilter !== "all") {
+      data = data.filter(row => row["SHIPPING AGENCY"] === shippingAgencyFilter);
+    }
+    if (typeOfShipFilter !== "all") {
+        data = data.filter(row => row["TYPE OF SHIP"] === typeOfShipFilter);
     }
 
     // Advanced filters
@@ -106,7 +133,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
     }
 
     return data;
-  }, [selectedSheet, globalFilter, filters, visibleColumns]);
+  }, [selectedSheet, globalFilter, filters, visibleColumns, shippingAgencyFilter, typeOfShipFilter]);
 
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
@@ -159,7 +186,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Select value={selectedSheetName} onValueChange={handleSheetChange}>
             <SelectTrigger className="w-auto min-w-[200px]">
               <SelectValue placeholder="Sélectionner une feuille" />
@@ -171,6 +198,26 @@ export function DataTableView({ file }: { file: ExcelFile }) {
                 </SelectItem>
               ))}
             </SelectContent>
+          </Select>
+          
+          <Select value={shippingAgencyFilter} onValueChange={setShippingAgencyFilter}>
+              <SelectTrigger className="w-auto min-w-[180px]">
+                <SelectValue placeholder="Filtrer par agence" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les agences</SelectItem>
+                {uniqueShippingAgencies.map(agency => <SelectItem key={agency} value={agency}>{agency}</SelectItem>)}
+              </SelectContent>
+          </Select>
+          
+          <Select value={typeOfShipFilter} onValueChange={setTypeOfShipFilter}>
+              <SelectTrigger className="w-auto min-w-[180px]">
+                <SelectValue placeholder="Filtrer par type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les types</SelectItem>
+                {uniqueTypesOfShip.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+              </SelectContent>
           </Select>
 
           <div className="relative w-64">
@@ -323,7 +370,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
           <TableHeader>
             <TableRow>
               {visibleColumns.map((col) => (
-                <TableHead key={col.key}>{col.label}</TableHead>
+                <TableHead key={col.key} className="font-bold">{col.label}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
