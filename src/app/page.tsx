@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import type { ExcelFile } from "@/types";
 import { getMockFiles } from "@/lib/mock-data";
-import { FileUploader } from "@/components/excelify/file-uploader";
+import { LandingPage } from "@/components/excelify/landing-page";
 import { DataTableView } from "@/components/excelify/data-table-view";
 import { AnalysisPanel } from "@/components/excelify/analysis-panel";
 import { ComparisonView } from "@/components/excelify/comparison-view";
@@ -103,7 +103,7 @@ export default function ExcelifyPage() {
   };
   
   const Header = () => (
-    <header className="flex items-center justify-between p-4 border-b bg-card">
+    <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
       <div className="flex items-center gap-3">
         <ExcelifyLogo className="h-10 w-10" />
         <h1 className="text-2xl font-bold font-headline tracking-tight text-foreground">
@@ -123,11 +123,11 @@ export default function ExcelifyPage() {
 
   const renderDashboard = () => (
     <div className="flex flex-col h-full">
-      <Tabs value={activeFileId || ""} onValueChange={setActiveFileId} className="flex-grow">
-        <div className="flex justify-between items-center pr-4">
+      <Tabs value={activeFileId || ""} onValueChange={setActiveFileId} className="flex-grow flex flex-col">
+        <div className="flex justify-between items-center pr-4 border-b">
           <TabsList>
             {files.map((file) => (
-              <TabsTrigger key={file.id} value={file.id}>
+              <TabsTrigger key={file.id} value={file.id} className="relative">
                 <FileSpreadsheet className="mr-2 h-4 w-4" />
                 {file.name}
                 {file.isCleaned && <CheckCircle className="ml-2 h-4 w-4 text-green-500" />}
@@ -136,13 +136,13 @@ export default function ExcelifyPage() {
           </TabsList>
         </div>
         {files.map((file) => (
-          <TabsContent key={file.id} value={file.id} className="mt-4 flex-grow">
-             <Card className="h-full">
-              <CardHeader className="flex flex-row items-center justify-between">
+          <TabsContent key={file.id} value={file.id} className="mt-0 flex-grow">
+             <Card className="h-full border-0 rounded-none">
+              <CardHeader className="flex flex-row items-center justify-between sticky top-0 bg-card/95 backdrop-blur-sm z-10">
                 <CardTitle>{file.name}</CardTitle>
                  <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={handleStartCompare}>
-                    <GitCompareArrows className="mr-2 h-4 w-4" /> Comparer les fichiers
+                    <GitCompareArrows className="mr-2 h-4 w-4" /> Comparer
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => setAnalysisPanelOpen(true)}>
                     <Wand2 className="mr-2 h-4 w-4" /> Analyser & Nettoyer
@@ -152,7 +152,7 @@ export default function ExcelifyPage() {
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-0">
                 {file ? <DataTableView file={file} /> : <p>Sélectionnez un fichier pour voir son contenu.</p>}
               </CardContent>
             </Card>
@@ -165,18 +165,20 @@ export default function ExcelifyPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
       <Header />
-      <main className="flex-grow p-4 md:p-6 lg:p-8">
+      <main className="flex-grow">
         {files.length === 0 ? (
-          <FileUploader onFilesUpload={handleFilesUpload} />
+          <LandingPage onFilesUpload={handleFilesUpload} />
         ) : viewMode === 'dashboard' ? (
           renderDashboard()
         ) : (
-          <ComparisonView
-            files={files}
-            comparisonFileIds={comparisonFileIds}
-            setComparisonFileIds={setComparisonFileIds}
-            onBack={() => setViewMode("dashboard")}
-          />
+          <div className="p-4 md:p-6 lg:p-8">
+            <ComparisonView
+              files={files}
+              comparisonFileIds={comparisonFileIds}
+              setComparisonFileIds={setComparisonFileIds}
+              onBack={() => setViewMode("dashboard")}
+            />
+          </div>
         )}
       </main>
       {activeFile && (
