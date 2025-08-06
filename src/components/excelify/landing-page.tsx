@@ -16,11 +16,6 @@ const features = [
         description: "Chargez vos fichiers Excel (.xlsx, .xls) et CSV en un clin d'œil grâce au glisser-déposer.",
     },
     {
-        icon: Wand2,
-        title: "Nettoyage par IA",
-        description: "Détectez et corrigez les anomalies de données, supprimez les macros et optimisez vos fichiers.",
-    },
-    {
         icon: GitCompareArrows,
         title: "Comparaison Détaillée",
         description: "Visualisez les différences (ajouts, suppressions, modifications) entre deux versions de vos fichiers.",
