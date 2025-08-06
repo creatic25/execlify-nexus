@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { Eye, Search, ListFilter, X } from "lucide-react";
 
-const ROWS_PER_PAGE = 50;
+const ROWS_PER_PAGE = 15;
 
 type Filter = {
   id: string;
