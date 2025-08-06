@@ -181,6 +181,13 @@ export function DataTableView({ file }: { file: ExcelFile }) {
     });
   };
 
+  const formatCell = (value: any) => {
+    if (value instanceof Date) {
+      return value.toLocaleString('fr-FR');
+    }
+    return String(value);
+  }
+
   if (!selectedSheet) return <div>Feuille non trouvée</div>;
 
   return (
@@ -379,7 +386,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
               paginatedData.map((row, rowIndex) => (
                 <TableRow key={rowIndex}>
                   {visibleColumns.map((col) => (
-                    <TableCell key={col.key}>{String(row[col.key])}</TableCell>
+                    <TableCell key={col.key}>{formatCell(row[col.key])}</TableCell>
                   ))}
                 </TableRow>
               ))
