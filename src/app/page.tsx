@@ -12,15 +12,14 @@ import {
   X,
   Loader2,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import type { ExcelFile } from "@/types";
-import { getMockFiles } from "@/lib/mock-data";
+import type { ExcelFile, SheetData } from "@/types";
 import { LandingPage } from "@/components/excelify/landing-page";
 import { DataTableView } from "@/components/excelify/data-table-view";
-import { AnalysisPanel } from "@/components/excelify/analysis-panel";
 import { ComparisonView } from "@/components/excelify/comparison-view";
 import { ExcelifyLogo } from "@/components/excelify/excelify-logo";
 import { analyzeDataQuality, type AnalyzeDataQualityOutput } from "@/ai/flows/analyze-data-quality";
@@ -32,22 +31,75 @@ export default function ExcelifyPage() {
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("dashboard");
   const [isAnalysisPanelOpen, setAnalysisPanelOpen] = useState(false);
-  const [comparisonFileIds, setComparisonFileIds] = useState<[string, string]>(["", ""]);
+  const [comparisonFileIds, setComparisonFileIds] = useState<[string, string] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { toast } = useToast();
 
-  const handleFilesUpload = (uploadedFiles: File[]) => {
-    // In a real app, you would parse the files here.
-    // For now, we'll use mock data.
-    const newFiles = getMockFiles();
-    setFiles(newFiles);
-    setActiveFileId(newFiles[0]?.id || null);
-    toast({
-      title: "Fichiers chargés",
-      description: `${newFiles.length} fichiers ont été chargés avec succès.`,
-      variant: "default",
+  const handleFilesUpload = useCallback((uploadedFiles: File[]) => {
+    const newFiles: ExcelFile[] = [];
+    const filePromises = uploadedFiles.map(file => {
+      return new Promise<ExcelFile>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = e.target?.result;
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheets: SheetData[] = workbook.SheetNames.map(name => {
+              const worksheet = workbook.Sheets[name];
+              const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet);
+              
+              if (jsonData.length === 0) {
+                 return { name, columns: [], data: [] };
+              }
+
+              const columns = Object.keys(jsonData[0]).map(key => ({ key, label: key }));
+              return { name, columns, data: jsonData };
+            });
+
+            resolve({
+              id: `${file.name}-${file.lastModified}`,
+              name: file.name,
+              size: file.size,
+              sheets,
+              preAnalysis: {
+                drawingSize: 0, // Placeholder
+                hasMacros: false, // Placeholder
+                oleObjectCount: 0, // Placeholder
+                imageCount: 0, // Placeholder
+              },
+            });
+          } catch (error) {
+            console.error("Failed to parse file:", file.name, error);
+            reject(new Error(`Failed to parse file: ${file.name}`));
+          }
+        };
+        reader.onerror = (error) => {
+            console.error("FileReader error:", error);
+            reject(new Error(`Failed to read file: ${file.name}`));
+        };
+        reader.readAsArrayBuffer(file);
+      });
     });
-  };
+
+    Promise.all(filePromises)
+      .then(parsedFiles => {
+        setFiles(parsedFiles);
+        setActiveFileId(parsedFiles[0]?.id || null);
+        toast({
+          title: "Fichiers chargés",
+          description: `${parsedFiles.length} fichiers ont été chargés avec succès.`,
+          variant: "default",
+        });
+      })
+      .catch(error => {
+        toast({
+          title: "Erreur de chargement",
+          description: error.message,
+          variant: "destructive",
+        });
+      });
+  }, [toast]);
+
 
   const activeFile = useMemo(() => {
     if (!activeFileId) return null;
@@ -72,6 +124,7 @@ export default function ExcelifyPage() {
     setIsAnalyzing(true);
     setAnalysisPanelOpen(true);
     try {
+      // For simplicity, we analyze the first sheet.
       const dataString = JSON.stringify(activeFile.sheets[0].data);
       const result = await analyzeDataQuality({ excelData: dataString });
       
@@ -93,7 +146,9 @@ export default function ExcelifyPage() {
   }, [activeFile, toast]);
 
   const handleCleanFile = (fileId: string) => {
-    setFiles(prev => prev.map(f => f.id === fileId ? {...f, isCleaned: true, name: `${f.name.replace('.xlsx','_cleaned.xlsx')}` } : f));
+    // This is a mock implementation.
+    // In a real app, you would apply cleaning logic and offer a download.
+    setFiles(prev => prev.map(f => f.id === fileId ? {...f, isCleaned: true, name: `${f.name.replace(/\.(xlsx|xls|csv)$/,'_cleaned.xlsx')}` } : f));
     setAnalysisPanelOpen(false);
     toast({
       title: "Fichier nettoyé",
@@ -172,12 +227,16 @@ export default function ExcelifyPage() {
           renderDashboard()
         ) : (
           <div className="p-4 md:p-6 lg:p-8">
-            <ComparisonView
-              files={files}
-              comparisonFileIds={comparisonFileIds}
-              setComparisonFileIds={setComparisonFileIds}
-              onBack={() => setViewMode("dashboard")}
-            />
+            {comparisonFileIds ? (
+              <ComparisonView
+                files={files}
+                comparisonFileIds={comparisonFileIds}
+                setComparisonFileIds={setComparisonFileIds}
+                onBack={() => setViewMode("dashboard")}
+              />
+            ) : (
+              <p>Sélectionnez des fichiers à comparer.</p>
+            )}
           </div>
         )}
       </main>

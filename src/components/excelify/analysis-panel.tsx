@@ -34,15 +34,17 @@ export function AnalysisPanel({ isOpen, onOpenChange, file, onCleanFile, onRunAn
           </SheetDescription>
         </SheetHeader>
         <div className="py-4 space-y-6">
-          <div>
-            <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><FileText className="h-5 w-5"/>Inspection du fichier</h3>
-            <div className="grid grid-cols-2 gap-2 text-sm p-3 bg-muted/50 rounded-lg">
-                <p>Dessins volumineux :</p><Badge variant={preAnalysis.drawingSize > 10 ? 'destructive' : 'secondary'}>{preAnalysis.drawingSize} MB</Badge>
-                <p>Contient des macros :</p><Badge variant={preAnalysis.hasMacros ? 'destructive' : 'secondary'}>{preAnalysis.hasMacros ? 'Oui' : 'Non'}</Badge>
-                <p>Objets OLE :</p><Badge variant={preAnalysis.oleObjectCount > 0 ? 'destructive' : 'secondary'}>{preAnalysis.oleObjectCount}</Badge>
-                <p>Images :</p><Badge variant="secondary">{preAnalysis.imageCount}</Badge>
+          {preAnalysis && (
+            <div>
+              <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><FileText className="h-5 w-5"/>Inspection du fichier</h3>
+              <div className="grid grid-cols-2 gap-2 text-sm p-3 bg-muted/50 rounded-lg">
+                  <p>Dessins volumineux :</p><Badge variant={preAnalysis.drawingSize > 10 ? 'destructive' : 'secondary'}>{preAnalysis.drawingSize} MB</Badge>
+                  <p>Contient des macros :</p><Badge variant={preAnalysis.hasMacros ? 'destructive' : 'secondary'}>{preAnalysis.hasMacros ? 'Oui' : 'Non'}</Badge>
+                  <p>Objets OLE :</p><Badge variant={preAnalysis.oleObjectCount > 0 ? 'destructive' : 'secondary'}>{preAnalysis.oleObjectCount}</Badge>
+                  <p>Images :</p><Badge variant="secondary">{preAnalysis.imageCount}</Badge>
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Bot className="h-5 w-5"/>Analyse IA de la qualité des données</h3>
             {!analysis && (
@@ -72,23 +74,25 @@ export function AnalysisPanel({ isOpen, onOpenChange, file, onCleanFile, onRunAn
                 <p className="text-sm text-green-600 bg-green-50 p-3 rounded-md">Aucun problème de qualité des données trouvé par l'IA.</p>
             )}
           </div>
-           <div>
-            <h3 className="text-lg font-semibold mb-2">Options de nettoyage</h3>
-            <div className="space-y-2 p-3 bg-muted/50 rounded-lg">
-              <div className="flex items-center space-x-2">
-                <Checkbox id="clean-drawings" defaultChecked={preAnalysis.drawingSize > 10} />
-                <Label htmlFor="clean-drawings">Supprimer les dessins volumineux</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="clean-macros" defaultChecked={preAnalysis.hasMacros} />
-                <Label htmlFor="clean-macros">Supprimer les macros VBA</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="clean-ole" defaultChecked={preAnalysis.oleObjectCount > 0} />
-                <Label htmlFor="clean-ole">Supprimer les objets OLE</Label>
+           {preAnalysis && (
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Options de nettoyage</h3>
+              <div className="space-y-2 p-3 bg-muted/50 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="clean-drawings" defaultChecked={preAnalysis.drawingSize > 10} />
+                  <Label htmlFor="clean-drawings">Supprimer les dessins volumineux</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="clean-macros" defaultChecked={preAnalysis.hasMacros} />
+                  <Label htmlFor="clean-macros">Supprimer les macros VBA</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="clean-ole" defaultChecked={preAnalysis.oleObjectCount > 0} />
+                  <Label htmlFor="clean-ole">Supprimer les objets OLE</Label>
+                </div>
               </div>
             </div>
-          </div>
+           )}
         </div>
         <SheetFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
