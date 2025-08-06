@@ -2,71 +2,94 @@ import type { ExcelFile } from "@/types";
 
 const generateSheetData = (rowCount: number, hasAnomalies: boolean) => {
   const data = [];
+  const ships = ["GRANDE AFRICA", "X-PRESS MEGHNA", "MSC LINA", "CMA CGM A. LINCOLN", "MAERSK HONAM"];
+  const shipTypes = ["RO-RO", "FEEDER", "CONTAINER SHIP", "BULK CARRIER"];
+  const agencies = ["AGL", "MAERSK", "MSC", "CMA-CGM"];
+  const owners = ["ACL VESSEL TWO H16964 AB", "EASTAWAY SHIPMANAGEMENT", "ZODIAC MARITIME", "EASTERN PACIFIC SHIPPING"];
+
   for (let i = 1; i <= rowCount; i++) {
-    let date = `2023-01-${String(i).padStart(2, '0')}`;
-    let value = 1000 + i * 10;
+    let harborArrival = `01/04/2025 07:${String(i % 60).padStart(2, '0')}`;
+    let fairwayEntrance = `01/04/2025 11:${String(i % 60).padStart(2, '0')}`;
     
-    if (hasAnomalies) {
-      if (i % 5 === 0) date = `${String(i).padStart(2, '0')}/01/2023`; // Inconsistent date format
-      if (i % 7 === 0) value = parseFloat(`${1000 + i * 10}.001`); // Inconsistent number format
+    if (hasAnomalies && i % 5 === 0) {
+      harborArrival = `2025-04-01 07:${String(i % 60).padStart(2, '0')}`; // Inconsistent date format
     }
 
     data.push({
-      ID: `ID-${i}`,
-      Name: `Produit ${i}`,
-      Category: `Catégorie ${Math.ceil(i/10)}`,
-      Date: date,
-      Value: value,
-      "Stock Count": i * 2,
+      "N°": i,
+      "SHIP'S NAME": ships[i % ships.length],
+      "HARBOR ARRIVAL DATE": harborArrival,
+      "FAIRWAY ENTRANCE": fairwayEntrance,
+      "FAIRWAY EXIT": `02/04/2025 13:${String(i % 60).padStart(2, '0')}`,
+      "SAILING DATE": `02/04/2025 15:${String(i % 60).padStart(2, '0')}`,
+      "TYPE OF SHIP": shipTypes[i % shipTypes.length],
+      "SHIPPING AGENCY": agencies[i % agencies.length],
+      "SHIP OWNERS": owners[i % owners.length],
     });
   }
   return {
-    name: "Données de Vente",
+    name: "PAPN DOC 01",
     columns: [
-      { key: "ID", label: "ID" },
-      { key: "Name", label: "Nom du Produit" },
-      { key: "Category", label: "Catégorie" },
-      { key: "Date", label: "Date" },
-      { key: "Value", label: "Valeur" },
-      { key: "Stock Count", label: "Nombre en Stock", isHidden: true },
+      { key: "N°", label: "N°" },
+      { key: "SHIP'S NAME", label: "SHIP'S NAME" },
+      { key: "HARBOR ARRIVAL DATE", label: "HARBOR ARRIVAL DATE" },
+      { key: "FAIRWAY ENTRANCE", label: "FAIRWAY ENTRANCE" },
+      { key: "FAIRWAY EXIT", label: "FAIRWAY EXIT" },
+      { key: "SAILING DATE", label: "SAILING DATE" },
+      { key: "TYPE OF SHIP", label: "TYPE OF SHIP" },
+      { key: "SHIPPING AGENCY", label: "SHIPPING AGENCY" },
+      { key: "SHIP OWNERS", label: "SHIP OWNERS" },
     ],
     data,
   };
 };
 
 const generateSheetDataV2 = (rowCount: number) => {
-  const data = [];
+    const data = [];
+  const ships = ["GRANDE AFRICA", "X-PRESS MEGHNA", "MSC LINA", "CMA CGM A. LINCOLN", "MAERSK HONAM"];
+  const shipTypes = ["RO-RO", "FEEDER", "CONTAINER SHIP", "BULK CARRIER"];
+  const agencies = ["AGL", "MAERSK", "MSC", "CMA-CGM"];
+  const owners = ["ACL VESSEL TWO H16964 AB", "EASTAWAY SHIPMANAGEMENT", "ZODIAC MARITIME", "EASTERN PACIFIC SHIPPING"];
+
   for (let i = 1; i <= rowCount; i++) {
     data.push({
-      ID: `ID-${i}`,
-      Name: `Produit ${i}`,
-      Category: `Catégorie ${Math.ceil(i/10)}`,
-      Date: `2023-01-${String(i).padStart(2, '0')}`,
-      Value: 1000 + i * 15, // Modified value
-      "Stock Count": i * 2,
+      "N°": i,
+      "SHIP'S NAME": ships[i % ships.length],
+      "HARBOR ARRIVAL DATE": `01/04/2025 08:${String(i % 60).padStart(2, '0')}`, // Modified time
+      "FAIRWAY ENTRANCE": `03/04/2025 20:${String(i % 60).padStart(2, '0')}`, // Modified time
+      "FAIRWAY EXIT": `05/04/2025 11:${String(i % 60).padStart(2, '0')}`, // Modified time
+      "SAILING DATE": `05/04/2025 11:${String(i % 60).padStart(2, '0')}`, // Modified time
+      "TYPE OF SHIP": shipTypes[i % shipTypes.length],
+      "SHIPPING AGENCY": agencies[i % agencies.length],
+      "SHIP OWNERS": owners[i % owners.length],
     });
   }
-  // Add a new row
-  data.push({
-      ID: `ID-${rowCount+1}`,
-      Name: `Produit ${rowCount+1}`,
-      Category: `Catégorie ${Math.ceil((rowCount+1)/10)}`,
-      Date: `2023-02-01`,
-      Value: 5000,
-      "Stock Count": 50,
-  });
-  // remove a row
-  data.splice(5, 1); 
-
+   // Add a new row
+   data.push({
+    "N°": rowCount + 1,
+    "SHIP'S NAME": "NEW SHIP",
+    "HARBOR ARRIVAL DATE": "10/04/2025 10:00",
+    "FAIRWAY ENTRANCE": "10/04/2025 12:00",
+    "FAIRWAY EXIT": "11/04/2025 14:00",
+    "SAILING DATE": "11/04/2025 16:00",
+    "TYPE OF SHIP": "CARGO",
+    "SHIPPING AGENCY": "NEW AGENCY",
+    "SHIP OWNERS": "NEW OWNER",
+   });
+   // remove a row
+   data.splice(5, 1);
   return {
-    name: "Données de Vente",
+    name: "PAPN DOC 01",
     columns: [
-      { key: "ID", label: "ID" },
-      { key: "Name", label: "Nom du Produit" },
-      { key: "Category", label: "Catégorie" },
-      { key: "Date", label: "Date" },
-      { key: "Value", label: "Valeur" },
-      { key: "Stock Count", label: "Nombre en Stock", isHidden: true },
+      { key: "N°", label: "N°" },
+      { key: "SHIP'S NAME", label: "SHIP'S NAME" },
+      { key: "HARBOR ARRIVAL DATE", label: "HARBOR ARRIVAL DATE" },
+      { key: "FAIRWAY ENTRANCE", label: "FAIRWAY ENTRANCE" },
+      { key: "FAIRWAY EXIT", label: "FAIRWAY EXIT" },
+      { key: "SAILING DATE", label: "SAILING DATE" },
+      { key: "TYPE OF SHIP", label: "TYPE OF SHIP" },
+      { key: "SHIPPING AGENCY", label: "SHIPPING AGENCY" },
+      { key: "SHIP OWNERS", label: "SHIP OWNERS" },
     ],
     data,
   };
@@ -75,7 +98,7 @@ const generateSheetDataV2 = (rowCount: number) => {
 export const getMockFiles = (): ExcelFile[] => [
   {
     id: "file1",
-    name: "Rapport_Ventes_T1.xlsx",
+    name: "PAPN_DOC_01.xlsx",
     size: 25 * 1024 * 1024,
     sheets: [generateSheetData(50, true)],
     preAnalysis: {
@@ -87,7 +110,7 @@ export const getMockFiles = (): ExcelFile[] => [
   },
   {
     id: "file2",
-    name: "Rapport_Ventes_T1_v2.xlsx",
+    name: "PAPN_DOC_01_v2.xlsx",
     size: 5 * 1024 * 1024,
     sheets: [generateSheetDataV2(50)],
      preAnalysis: {
