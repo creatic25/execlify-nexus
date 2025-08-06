@@ -1,7 +1,7 @@
 export const ExcelifyLogo = ({ className }: { className?: string }) => (
     <svg
       className={className}
-      viewBox="0 0 100 100"
+      viewBox="0 0 100 120" // Adjusted viewBox for the text below
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Excelify Logo"
     >
@@ -36,5 +36,14 @@ export const ExcelifyLogo = ({ className }: { className?: string }) => (
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <text 
+        x="50" 
+        y="110" 
+        fontFamily="'PT Sans', sans-serif" 
+        fontSize="10" 
+        fill="hsl(var(--muted-foreground))" 
+        textAnchor="middle">
+        By Creatic-Technologies
+      </text>
     </svg>
   );
