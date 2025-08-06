@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Eye, EyeOff } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Eye, Search } from "lucide-react";
 
 const ROWS_PER_PAGE = 20;
 
@@ -18,11 +19,11 @@ export function DataTableView({ file }: { file: ExcelFile }) {
   const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(
     new Set(file.sheets[0].columns.filter(c => c.isHidden).map(c => c.key))
   );
+  const [globalFilter, setGlobalFilter] = useState("");
 
   const selectedSheet = useMemo(() => {
     const sheet = file.sheets.find((s) => s.name === selectedSheetName);
-    if (sheet && hiddenColumns.size > 0) {
-      // Re-initialize hidden columns if sheet changes
+    if (sheet) {
       const initialHidden = new Set(sheet.columns.filter(c => c.isHidden).map(c => c.key));
       setHiddenColumns(initialHidden);
     }
@@ -33,18 +34,32 @@ export function DataTableView({ file }: { file: ExcelFile }) {
     return selectedSheet?.columns.filter(c => !hiddenColumns.has(c.key)) || [];
   }, [selectedSheet, hiddenColumns]);
 
-  const paginatedData = useMemo(() => {
+  const filteredData = useMemo(() => {
     if (!selectedSheet) return [];
+    if (!globalFilter) return selectedSheet.data;
+
+    const lowercasedFilter = globalFilter.toLowerCase();
+
+    return selectedSheet.data.filter(row => {
+      return visibleColumns.some(col => {
+        const cellValue = row[col.key];
+        return String(cellValue).toLowerCase().includes(lowercasedFilter);
+      });
+    });
+  }, [selectedSheet, globalFilter, visibleColumns]);
+
+  const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
     const endIndex = startIndex + ROWS_PER_PAGE;
-    return selectedSheet.data.slice(startIndex, endIndex);
-  }, [selectedSheet, currentPage]);
-
-  const totalPages = selectedSheet ? Math.ceil(selectedSheet.data.length / ROWS_PER_PAGE) : 0;
+    return filteredData.slice(startIndex, endIndex);
+  }, [filteredData, currentPage]);
+  
+  const totalPages = Math.ceil(filteredData.length / ROWS_PER_PAGE);
 
   const handleSheetChange = (sheetName: string) => {
     setSelectedSheetName(sheetName);
     setCurrentPage(1);
+    setGlobalFilter("");
   };
   
   const toggleColumnVisibility = (columnKey: string) => {
@@ -75,6 +90,15 @@ export function DataTableView({ file }: { file: ExcelFile }) {
               ))}
             </SelectContent>
           </Select>
+           <div className="relative">
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+             <Input 
+                placeholder="Filtrer les données..."
+                value={globalFilter}
+                onChange={(e) => setGlobalFilter(e.target.value)}
+                className="pl-10 w-[250px]"
+             />
+           </div>
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4"/>Colonnes visibles</Button>
@@ -95,9 +119,9 @@ export function DataTableView({ file }: { file: ExcelFile }) {
           </Popover>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Page {currentPage} sur {totalPages}</span>
+          <span className="text-sm text-muted-foreground">Page {currentPage} sur {totalPages > 0 ? totalPages : 1}</span>
           <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Précédent</Button>
-          <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Suivant</Button>
+          <Button variant="outline" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages || totalPages === 0}>Suivant</Button>
         </div>
       </div>
       <div className="rounded-md border">
@@ -110,13 +134,21 @@ export function DataTableView({ file }: { file: ExcelFile }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedData.map((row, rowIndex) => (
-              <TableRow key={rowIndex}>
-                {visibleColumns.map((col) => (
-                  <TableCell key={col.key}>{String(row[col.key])}</TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {paginatedData.length > 0 ? (
+                paginatedData.map((row, rowIndex) => (
+                <TableRow key={rowIndex}>
+                    {visibleColumns.map((col) => (
+                    <TableCell key={col.key}>{String(row[col.key])}</TableCell>
+                    ))}
+                </TableRow>
+                ))
+            ) : (
+                <TableRow>
+                    <TableCell colSpan={visibleColumns.length} className="h-24 text-center">
+                        Aucun résultat.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
