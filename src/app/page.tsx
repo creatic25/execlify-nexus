@@ -22,6 +22,7 @@ import { LandingPage } from "@/components/excelify/landing-page";
 import { DataTableView } from "@/components/excelify/data-table-view";
 import { ComparisonView } from "@/components/excelify/comparison-view";
 import { ExcelifyLogo } from "@/components/excelify/excelify-logo";
+import { AnalysisPanel } from "@/components/excelify/analysis-panel";
 import { analyzeDataQuality, type AnalyzeDataQualityOutput } from "@/ai/flows/analyze-data-quality";
 
 type ViewMode = "dashboard" | "compare";
