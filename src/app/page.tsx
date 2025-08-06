@@ -47,7 +47,7 @@ export default function ExcelifyPage() {
             const workbook = XLSX.read(data, { type: 'array', cellDates: true });
             const sheets: SheetData[] = workbook.SheetNames.map(name => {
               const worksheet = workbook.Sheets[name];
-              const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet);
+              const jsonData = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet, { defval: "" });
               
               if (jsonData.length === 0) {
                  return { name, columns: [], data: [] };
@@ -161,10 +161,7 @@ export default function ExcelifyPage() {
   const Header = () => (
     <header className="flex items-center justify-between p-4 border-b bg-card sticky top-0 z-10">
       <div className="flex items-center gap-3">
-        <ExcelifyLogo className="h-12 w-12" />
-        <h1 className="text-2xl font-bold font-headline tracking-tight text-foreground">
-          Excelify
-        </h1>
+        <ExcelifyLogo className="h-16 w-16" />
       </div>
       {files.length > 0 && (
          <div className="flex items-center gap-2">
