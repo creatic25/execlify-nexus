@@ -370,7 +370,7 @@ export function DataTableView({ file }: { file: ExcelFile }) {
           <TableHeader>
             <TableRow>
               {visibleColumns.map((col) => (
-                <TableHead key={col.key} className="font-bold">{col.label}</TableHead>
+                <TableHead key={col.key} className="font-bold text-foreground">{col.label}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
