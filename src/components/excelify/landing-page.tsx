@@ -30,23 +30,19 @@ const features = [
 export function LandingPage({ onFilesUpload }: LandingPageProps) {
   return (
     <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16">
-      <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="text-center">
         <div className="space-y-6">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-primary">
             Transformez vos feuilles de calcul.
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground">
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
             Excelify est l'outil ultime pour nettoyer, comparer et analyser vos fichiers Excel. Gagnez du temps, éliminez les erreurs et prenez de meilleures décisions basées sur des données fiables.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center gap-4">
             <a href="#uploader" className="inline-flex items-center justify-center h-12 px-8 font-semibold text-primary-foreground bg-primary rounded-md shadow-lg hover:bg-primary/90 transition-colors">
                 Commencer <ArrowRight className="ml-2 h-5 w-5" />
             </a>
           </div>
-        </div>
-        <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-lg blur-2xl opacity-20"></div>
-            <Image src="https://placehold.co/600x400.png" data-ai-hint="data analysis" alt="Dashboard Excelify" className="relative rounded-lg shadow-2xl" width={600} height={400} />
         </div>
       </div>
 
