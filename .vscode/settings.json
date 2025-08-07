@@ -1,0 +1,5 @@
+{
+    "github.allowUnsafeSSL": true,
+    "github.autoPublish": true,
+    "github.customPullRequestTitle": true
+}
